@@ -3,6 +3,7 @@
 let currentDimension = 0;
 
 function createGrid(d) {
+    color = setColor();
     currentDimension = d;
     const container = document.querySelector(".container");
     for (i = 0; i < d; i++) {
@@ -11,8 +12,7 @@ function createGrid(d) {
         row.classList.add("row");
         while (j < d) {
             const block = document.createElement("div");
-            color = randomColor();
-            block.addEventListener('mouseover', () => {block.style.backgroundColor = `rgb(${color[0]},${color[1]},${color[2]})`;});
+            block.addEventListener('mouseover', () => {block.style.backgroundColor = color});
             block.classList.add("block");
             row.appendChild(block);
             j++;
@@ -53,6 +53,11 @@ function getDimension() {
             }
         }
     }
+}
+
+function setColor() {
+let color = prompt("Choose your color");
+return color;
 }
 
 function main() {

@@ -1,0 +1,6 @@
+Etch-a-sketch Developer Notes
+-------------------------------
+UPCOMING FEATURES:
+- Set brush color
+- Stop/start painting functionality
+- Clear canvas function
