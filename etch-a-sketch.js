@@ -11,11 +11,8 @@ function createGrid(d) {
         row.classList.add("row");
         while (j < d) {
             const block = document.createElement("div");
-            block.addEventListener('mouseover', () => {block.style.backgroundColor = 'black';});
-            /*
             color = randomColor();
-            block.style.backgroundColor = `rgb(${color[0]},${color[1]},${color[2]})`;
-            */
+            block.addEventListener('mouseover', () => {block.style.backgroundColor = `rgb(${color[0]},${color[1]},${color[2]})`;});
             block.classList.add("block");
             row.appendChild(block);
             j++;
