@@ -1,3 +1,4 @@
+/*This is a hidden message. */
 
 let currentDimension = 0;
 
