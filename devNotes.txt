@@ -1,6 +1,9 @@
 Etch-a-sketch Developer Notes
 -------------------------------
 UPCOMING FEATURES:
-- Set brush color
-- Stop/start painting functionality
-- Clear canvas function
+- Set brush color 1.
+- Stop/start painting functionality 2.
+- Clear canvas function 3. 
+
+1. 
+-setColor() sets brush color with given user input. User is reprompted when input is invalid. 
