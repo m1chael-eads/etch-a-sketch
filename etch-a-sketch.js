@@ -2,15 +2,18 @@
 
 let currentDimension = 0;
 
+let dimension = null;
+let color = null;
+let brushOn = true;
+
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "l" && !event.repeat) {
-        console.log("L key pressed");
+        brushOn = !brushOn;
     }
 });
 
 
 function createGrid(d) {
-    color = setColor();
     currentDimension = d;
     const container = document.querySelector(".container");
     for (let i = 0; i < d; i++) {
@@ -19,13 +22,14 @@ function createGrid(d) {
         row.classList.add("row");
         while (j < d) {
             const block = document.createElement("div");
-            block.addEventListener('mouseover', () => {block.style.backgroundColor = color});
+            block.addEventListener('mouseover', () => { if (brushOn) { block.style.backgroundColor = color } });
             block.classList.add("block");
             row.appendChild(block);
             j++;
-        }
+        
         container.appendChild(row);
     }
+}
 }
 
 function deleteGrid() {
@@ -74,6 +78,7 @@ function main() {
         deleteGrid();
     }
     dimension = getDimension();
+    color = setColor();
     createGrid(dimension);
 }
 
