@@ -1,13 +1,15 @@
 Etch-a-sketch Developer Notes
 -------------------------------
 UPCOMING FEATURES:
-- Set brush color 1.
-- Stop/start painting functionality 2.
-- Clear canvas function 3. 
+- Set brush color 1. DONE
+- Stop/start painting functionality 2. DONE
+- Clear canvas function 3. DONE
+- Erase function
+- Rainbow brush
 
 1. 
 -setColor() sets brush color with given user input. User is reprompted when input is invalid. 
--- recall when 'c' is pressed.
+-- User can now change brush color by pressing 'c'
 
 2. 
 - Brush now toggles on/off when 'l' key is pressed. 
