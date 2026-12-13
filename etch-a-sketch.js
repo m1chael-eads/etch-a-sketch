@@ -2,12 +2,19 @@
 
 let currentDimension = 0;
 
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === "l" && !event.repeat) {
+        console.log("L key pressed");
+    }
+});
+
+
 function createGrid(d) {
     color = setColor();
     currentDimension = d;
     const container = document.querySelector(".container");
-    for (i = 0; i < d; i++) {
-        j = 0;
+    for (let i = 0; i < d; i++) {
+        let j = 0;
         const row = document.createElement("div");
         row.classList.add("row");
         while (j < d) {
@@ -16,19 +23,16 @@ function createGrid(d) {
             block.classList.add("block");
             row.appendChild(block);
             j++;
-            console.log(j);
         }
         container.appendChild(row);
-        console.log(i);
     }
-    document.appendChild(container);
 }
 
 function deleteGrid() {
     const container = document.querySelector(".container");
-    for(i = 0; i < currentDimension; i++) {
+    for(let i = 0; i < currentDimension; i++) {
         const row = document.querySelector(".row");
-        j = 0;
+        let j = 0;
         while (j < currentDimension) {
             const block = document.querySelector(".block");
             row.removeChild(block);
@@ -44,15 +48,14 @@ function randomColor() {
 }
 
 function getDimension() {
-    while (true) {
         let dimension = prompt("Choose your grid dimension");
-        if (typeof num) {
+        dimension = Number(dimension);
+        if (Number.isInteger(dimension) && dimension > 0 && dimension <= 100) {
             dimension = Number(dimension);
             if (dimension <= 100) {
                 return dimension;
             }
         }
-    }
 }
 
 function setColor() {
