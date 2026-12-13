@@ -1,7 +1,6 @@
 /*This is a hidden message. */
 
 let currentDimension = 0;
-
 let dimension = null;
 let color = null;
 let brushOn = true;
@@ -52,7 +51,7 @@ function randomColor() {
 }
 
 function getDimension() {
-        let dimension = prompt("Choose your grid dimension");
+        dimension = prompt("Choose your grid dimension");
         dimension = Number(dimension);
         if (Number.isInteger(dimension) && dimension > 0 && dimension <= 100) {
             dimension = Number(dimension);
@@ -71,6 +70,11 @@ if (CSS.supports("color", color)) {
   }
  }
  
+}
+
+function clearGrid() {
+    deleteGrid();
+    createGrid(dimension);
 }
 
 function main() {

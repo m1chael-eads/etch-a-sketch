@@ -24,6 +24,14 @@ button {
     padding: 0px;
 }
 
+#clearGrid {
+    height: 50px;
+    background-color: rgb(208, 45, 16);
+    font-weight: bold;
+    color: white;
+    font-size: 35px;
+}
+
 .block {
     display: flex;
     flex-direction: column;
