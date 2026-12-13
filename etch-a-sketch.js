@@ -60,7 +60,8 @@ function getDimension() {
 
 function setColor() {
 while (true) {
-let color = prompt("Choose your color").trim().toLowerCase();
+let color = prompt("Choose your color");
+if (color != null) {color.trim().toLowerCase();}
 if (CSS.supports("color", color)) {
  return color;
   }
