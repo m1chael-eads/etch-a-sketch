@@ -7,6 +7,9 @@ let brushOn = true;
 let eraseOn = false;
 let rainbowOn = false;
 
+let matrix = [[]];
+
+
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "l" && !event.repeat) {
         brushOn = !brushOn;
@@ -31,27 +34,34 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === "f" && !event.repeat) {
+        fill();
+    }
+});
+
 function createGrid(d) {
+    matrix = Array.from({length: d}, () => Array(d).fill(0));
     currentDimension = d;
     const container = document.querySelector(".container");
     for (let i = 0; i < d; i++) {
         let j = 0;
         const row = document.createElement("div");
         row.classList.add("row");
-        while (j < d) {
+        for (let j = 0; j < d; j++) {
             const block = document.createElement("div");
-            block.addEventListener('mouseover', () => { if (brushOn && !eraseOn && !rainbowOn) { block.style.backgroundColor = color } 
+            block.addEventListener('mouseover', () => { if (brushOn && !eraseOn && !rainbowOn) { block.style.backgroundColor = color; matrix[j][i] = String(color);} 
             else if (brushOn && eraseOn) { block.style.backgroundColor = "white" } 
             else if (brushOn && rainbowOn) { block.style.backgroundColor = `rgb(${randomColor()})` } });
                                                         
             block.classList.add("block");
             row.appendChild(block);
-            j++;
+        }
         
         container.appendChild(row);
     }
 }
-}
+
 
 function deleteGrid() {
     const container = document.querySelector(".container");
@@ -99,6 +109,11 @@ function clearGrid() {
     createGrid(dimension);
 }
 
+function fill(x,y) {
+
+
+}
+
 function main() {
     if (currentDimension > 0) {
         deleteGrid();
@@ -107,6 +122,7 @@ function main() {
     color = setColor();
     createGrid(dimension);
 }
+
 
 
 
