@@ -5,6 +5,7 @@ let dimension = null;
 let color = null;
 let brushOn = true;
 let eraseOn = false;
+let rainbowOn = false;
 
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "l" && !event.repeat) {
@@ -24,6 +25,12 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === "r" && !event.repeat) {
+        rainbowOn = !rainbowOn;
+    }
+});
+
 function createGrid(d) {
     currentDimension = d;
     const container = document.querySelector(".container");
@@ -33,8 +40,10 @@ function createGrid(d) {
         row.classList.add("row");
         while (j < d) {
             const block = document.createElement("div");
-            block.addEventListener('mouseover', () => { if (brushOn && !eraseOn) { block.style.backgroundColor = color } 
-                                                        else if (brushOn && eraseOn) { block.style.backgroundColor = "white" } });
+            block.addEventListener('mouseover', () => { if (brushOn && !eraseOn && !rainbowOn) { block.style.backgroundColor = color } 
+            else if (brushOn && eraseOn) { block.style.backgroundColor = "white" } 
+            else if (brushOn && rainbowOn) { block.style.backgroundColor = `rgb(${randomColor()})` } });
+                                                        
             block.classList.add("block");
             row.appendChild(block);
             j++;
