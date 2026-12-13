@@ -11,6 +11,11 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === "c" && !event.repeat) {
+        color = setColor();
+    }
+});
 
 function createGrid(d) {
     currentDimension = d;

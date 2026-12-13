@@ -7,9 +7,10 @@ UPCOMING FEATURES:
 
 1. 
 -setColor() sets brush color with given user input. User is reprompted when input is invalid. 
+-- recall when 'c' is pressed.
 
 2. 
 - Brush now toggles on/off when 'l' key is pressed. 
 
 3. 
-- 
+- Button now clears grid when clicked. 
