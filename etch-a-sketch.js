@@ -13,6 +13,8 @@ let blocks = [];
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "l" && !event.repeat) {
         brushOn = !brushOn;
+        if (brushOn) document.getElementById('brushData').textContent = 'Brush: On';
+        else document.getElementById('brushData').textContent = 'Brush: Off';
     }
 });
 
@@ -20,6 +22,7 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "c" && !event.repeat) {
         color = setColor();
+        document.getElementById('colorData').style.backgroundColor = color;
     }
 });
 
@@ -27,6 +30,8 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "e" && !event.repeat) {
         eraseOn = !eraseOn;
+        if (eraseOn) document.getElementById('eraseData').textContent = 'Erase: On';
+        else document.getElementById('eraseData').textContent = 'Erase: Off';
     }
 });
 
@@ -34,6 +39,8 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "r" && !event.repeat) {
         rainbowOn = !rainbowOn;
+        if (rainbowOn) document.getElementById('rainbowData').textContent = 'Rainbow: On';
+        else document.getElementById('rainbowData').textContent = 'Rainbow: Off';
     }
 });
 
@@ -41,6 +48,8 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "f" && !event.repeat) {
         fillOn = !fillOn;
+        if (fillOn) document.getElementById('fillData').textContent = 'Fill: On';
+        else document.getElementById('fillData').textContent = 'Fill: Off';
     }
 });
 
@@ -132,6 +141,7 @@ while (true) {
 let color = prompt("Choose your color");
 if (color != null) {color.trim().toLowerCase();}
 if (CSS.supports("color", color)) {
+ document.getElementById('colorData').style.backgroundColor = color;
  return color;
   }
  }
@@ -145,7 +155,7 @@ function clearGrid() {
 }
 
 //Fills unpainted region with selected color.
-function fill (r, c, newColor) {
+function fill(r, c, newColor) {
     // function fills all blocks with this color
     const target = matrix[r][c];
     // Function stops if selected block is already colored.

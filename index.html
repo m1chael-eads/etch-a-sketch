@@ -7,9 +7,19 @@
     <title>Document</title>
 </head>
 <body>
+    <button onclick="main()">Click Me!</button>
+    <button id="clearGrid" onclick="clearGrid()">Clear Grid</button>
     <div class="container">
-        <button onclick="main()">Click Me!</button>
-        <button id="clearGrid" onclick="clearGrid()">Clear Grid</button>
+        
+    </div>
+    <div class= "dashboard">
+        <div id="dashboard-container">
+            <div class="dashboard-item"> <span id="brushData">Brush: On</span></div>
+            <div class="dashboard-item"> <span id="rainbowData">Rainbow: Off </span></div>
+            <div class="dashboard-item"><span id="eraseData" >Erase: Off </span></div>
+            <div class="dashboard-item"><span id="fillData" >Fill: Off</span></div>
+            <div  class="dashboard-item">Color:<div id="colorData"> </div></div>
+        </div>
     </div>
     <script src="etch-a-sketch.js"></script>
 </body>
