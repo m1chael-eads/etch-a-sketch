@@ -58,6 +58,14 @@ span {
     font-size: 35px;
 }
 
+#saveImage {
+    height: 50px;
+    background-color: rgb(42, 16, 208);
+    font-weight: bold;
+    color: white;
+    font-size: 35px;
+}
+
 #colorData {
     display: flex;
     height: 20px;

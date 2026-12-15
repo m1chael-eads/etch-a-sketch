@@ -8,6 +8,13 @@ let rainbowOn = false;
 let fillOn = false;
 let matrix = [];
 let blocks = [];
+let pixelSize;
+
+//ADDED: Records state of grid with the purpose of being saved by user as downloadable image.
+const canvas = document.createElement("canvas");
+canvas.width = 250;
+canvas.height = 250;
+const ctx = canvas.getContext("2d");
 
 //Brush lift handler.
 document.addEventListener('keydown', (event) => {
@@ -82,7 +89,13 @@ function createGrid(d) {
                 else newColor = color;
                 matrix[i][j] = newColor;
                 block.style.backgroundColor = newColor; 
+                //ADDED: Paint pixels on canvas. 
+                ctx.fillStyle = newColor;
+                ctx.fillRect(j * pixelSize, i * pixelSize, pixelSize, pixelSize);
             });
+            //ADDED: Paint empty cells on downloadable image white.
+            ctx.fillStyle = 'white';
+            ctx.fillRect(j * pixelSize, i * pixelSize, pixelSize, pixelSize);
 
             //Block behavior on click.
             block.addEventListener('click', () => { if (!fillOn) return; fill(i, j, eraseOn ? "white" : color);});    
@@ -129,6 +142,8 @@ function getDimension() {
         if (Number.isInteger(dimension) && dimension > 0 && dimension <= 100) {
             dimension = Number(dimension);
             if (dimension <= 100) {
+                //ADDED: scale pixelsize of downloadable image with grid dimension
+                pixelSize = Math.floor(250/dimension);
                 return dimension;
             }
         }
@@ -174,9 +189,21 @@ function fill(r, c, newColor) {
         matrix[row][col] = newColor;
         // Set block at [row][col] to new color
         blocks[row][col].style.backgroundColor = newColor;
+        //ADDED: Paint filled cells on downloadable image.
+        ctx.fillStyle = newColor;
+        ctx.fillRect(col * pixelSize, row * pixelSize, pixelSize, pixelSize);
         //Add neighboring block coordinates to checklist
         stack.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
     }
+}
+
+//Coverts canvas to a link and downloads it as an image file.
+function save() {
+    const image = canvas.toDataURL();
+    const link = document.createElement("a");
+    link.href = image;
+    link.download = "my-drawing.png";
+    link.click();
 }
 
 //Playback function. Prompts player for dimension and color value and creates grid with given value. 
