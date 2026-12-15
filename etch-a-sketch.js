@@ -10,46 +10,62 @@ let fillOn = false;
 let matrix = [];
 let blocks = [];
 
-
+//Brush lift handler.
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "l" && !event.repeat) {
         brushOn = !brushOn;
     }
 });
 
+//Color change handler.
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "c" && !event.repeat) {
         color = setColor();
     }
 });
 
+//Erase handler.
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "e" && !event.repeat) {
         eraseOn = !eraseOn;
     }
 });
 
+//Rainbow mode handler.
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "r" && !event.repeat) {
         rainbowOn = !rainbowOn;
     }
 });
 
+//Fill tool handler.
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "f" && !event.repeat) {
         fillOn = !fillOn;
     }
 });
 
+//Creates a grid of div blocks of dimension 'd'. Updates matrix so that it corresponds with the color 
+//value of each block. Updates blocks to reference actual block elements. Handles user interactions. 
 function createGrid(d) {
-    matrix = Array.from({length: d}, () => Array(d).fill("white"));   // ADDED: fresh matrix every time a grid is built ("white" = blank)
-    blocks = Array.from({length: d}, () => Array(d).fill(null));
-    const container = document.querySelector(".container");
+    matrix = Array.from({length: d}, () => Array(d).fill("white"));   // Fresh data every time a grid is built ("white" = blank)
+    blocks = Array.from({length: d}, () => Array(d).fill(null));      // Clear block table.
+    const container = document.querySelector(".container"); 
+
+    // Iterates over every row
     for (let i = 0; i < d; i++) {
+
+        // create a row
         const row = document.createElement("div");
         row.classList.add("row");
+
+        // Iterates over every column
         for (let j = 0; j < d; j++) {
+
+            // create a block
             const block = document.createElement("div");
+
+            // Block behavior on hover.
             block.addEventListener('mouseover', () => { 
                if (!brushOn || fillOn) return;
                 let newColor;
@@ -60,10 +76,14 @@ function createGrid(d) {
                 block.style.backgroundColor = newColor; 
             });
 
+            //Block behavior on click.
             block.addEventListener('click', () => { if (!fillOn) return; fill(i, j, eraseOn ? "white" : color);});    
 
+            //Update data to match color of blocks.
             block.style.backgroundColor = matrix[i][j]; 
             block.classList.add("block");
+
+            //Reference block in array indexed at blocks coordinates. 
             blocks[i][j] = block;
             row.appendChild(block);
         }
@@ -72,11 +92,13 @@ function createGrid(d) {
     }
 }
 
-
+//Deletes grid by iterating over it and deleting each block. 
 function deleteGrid() {
     const container = document.querySelector(".container");
+    //Iterate over every row. 
     for(let i = 0; i < dimension; i++) {
         const row = document.querySelector(".row");
+        //Iterate over every column. 
         let j = 0;
         while (j < dimension) {
             const block = document.querySelector(".block");
@@ -87,10 +109,12 @@ function deleteGrid() {
     }
 }
 
+//Returns array of 3 numbers that corresponds to rgb value of a random color. 
 function randomColor() {
     return [(Math.random()*256).toFixed(),(Math.random()*256).toFixed(),(Math.random()*256).toFixed()].map(Number);
 }
 
+//Prompts user to enter a number which is set to 'dimension' and used to create a grid. 
 function getDimension() {
         dimension = prompt("Choose your grid dimension");
         dimension = Number(dimension);
@@ -102,6 +126,8 @@ function getDimension() {
         }
 }
 
+//Prompts user for a string to be used as a color value. Keeps reprompting until valid 
+//input is entered. 
 function setColor() {
 while (true) {
 let color = prompt("Choose your color");
@@ -113,12 +139,13 @@ if (CSS.supports("color", color)) {
  
 }
 
+//deletes current grid and creates a new empty grid with the same dimension. 
 function clearGrid() {
     deleteGrid();
     createGrid(dimension);
 }
 
-
+//Fills unpainted region with selected color.
 function fill (r, c, newColor) {
     // function fills all blocks with this color
     const target = matrix[r][c];
@@ -142,9 +169,8 @@ function fill (r, c, newColor) {
         stack.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
     }
 }
-// REMOVED: updateGrid(). It referenced an undefined `d`, called clearGrid() (which wipes the grid), and is no longer needed
-// because fill() updates the blocks directly.
 
+//Playback function. Prompts player for dimension and color value and creates grid with given value. 
 function main() {
     dimension = getDimension();
     color = setColor();
