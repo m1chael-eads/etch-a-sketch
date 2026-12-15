@@ -2,12 +2,13 @@
 
 let currentDimension = 0;
 let dimension = null;
-let color = null;
+let color = 'black';
 let brushOn = true;
 let eraseOn = false;
 let rainbowOn = false;
-
-let matrix = [[]];
+let fillOn = false;
+let matrix = [];
+let blocks = [];
 
 
 document.addEventListener('keydown', (event) => {
@@ -36,25 +37,37 @@ document.addEventListener('keydown', (event) => {
 
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "f" && !event.repeat) {
-        fill();
+        fillOn = !fillOn;
     }
 });
 
 function createGrid(d) {
-    matrix = Array.from({length: d}, () => Array(d).fill(0));
+    console.log("Creategrid triggered!");
     currentDimension = d;
+    matrix = Array.from({length: d}, () => Array(d).fill("white"));   // ADDED: fresh matrix every time a grid is built ("white" = blank)
+    blocks = Array.from({length: d}, () => Array(d).fill(null));
     const container = document.querySelector(".container");
     for (let i = 0; i < d; i++) {
-        let j = 0;
         const row = document.createElement("div");
         row.classList.add("row");
         for (let j = 0; j < d; j++) {
             const block = document.createElement("div");
-            block.addEventListener('mouseover', () => { if (brushOn && !eraseOn && !rainbowOn) { block.style.backgroundColor = color; matrix[j][i] = String(color);} 
-            else if (brushOn && eraseOn) { block.style.backgroundColor = "white" } 
-            else if (brushOn && rainbowOn) { block.style.backgroundColor = `rgb(${randomColor()})` } });
-                                                        
+
+            block.addEventListener('mouseover', () => { 
+               if (!brushOn || fillOn) return;
+                let newColor;
+                if (eraseOn) newColor = "white";
+                else if (rainbowOn) newColor = `rgb(${randomColor()})`;
+                else newColor = color;
+                matrix[i][j] = newColor;
+                block.style.backgroundColor = newColor; 
+            });
+
+            block.addEventListener('click', () => { if (!fillOn) return; fill(i, j, eraseOn ? "white" : color);});    
+
+            block.style.backgroundColor = matrix[i][j]; 
             block.classList.add("block");
+            blocks[i][j] = block;
             row.appendChild(block);
         }
         
@@ -64,6 +77,7 @@ function createGrid(d) {
 
 
 function deleteGrid() {
+    console.log("deleteGrid triggered!");
     const container = document.querySelector(".container");
     for(let i = 0; i < currentDimension; i++) {
         const row = document.querySelector(".row");
@@ -105,13 +119,53 @@ if (CSS.supports("color", color)) {
 }
 
 function clearGrid() {
+    console.log("clearGrid triggered!");
     deleteGrid();
     createGrid(dimension);
 }
 
-function fill(x,y) {
 
+function fill (r, c, newColor) {
+    // function fills all blocks with this color
+    const target = matrix[r][c];
+    // Function stops if selected block is already colored.
+    if (target === newColor) return;
+    // store row and column in array
+    const stack = [[r,c]];
+    // while array isnt empty
+    while (stack.length > 0) {
+        // set row and col to newest value in array
+        const [row, col] = stack.pop();
+        // check if row and col are within canvas boundary
+        if (row < 0 || row >= currentDimension || col < 0 || col >= currentDimension) continue;
+        // check that block at [row, col] isnt already painted
+        if (matrix[row][col] !== target) continue;
+        // set data block for [row[col] to new color
+        matrix[row][col] = newColor;
+        // Set block at [row][col] to new color
+        blocks[row][col].style.backgroundColor = newColor;
+        //Add neighboring block coordinates to checklist
+        stack.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
+    }
+}
+// REMOVED: updateGrid(). It referenced an undefined `d`, called clearGrid() (which wipes the grid), and is no longer needed
+// because fill() updates the blocks directly.
 
+function updateGrid() {
+    console.log("Update grid function triggered!");
+    clearGrid();
+    const container = document.querySelector(".container");
+    for (let i = 0; i < d; i++) {
+        const row = document.createElement("div");
+        row.classList.add("row");
+        for (let j = 0; j < d; j++) {
+            const block = document.createElement("div");
+            block.style.backgroundColor = matrix[i][j];  
+            block.classList.add("block");
+            row.appendChild(block);
+        }
+        container.appendChild(row);
+    }
 }
 
 function main() {
@@ -121,6 +175,7 @@ function main() {
     dimension = getDimension();
     color = setColor();
     createGrid(dimension);
+
 }
 
 

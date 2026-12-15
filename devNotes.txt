@@ -4,8 +4,8 @@ UPCOMING FEATURES:
 - Set brush color 1. DONE
 - Stop/start painting functionality 2. DONE
 - Clear canvas function 3. DONE
-- Erase function
-- Rainbow brush
+- Erase function 4. DONE
+- Rainbow brush 5.
 
 1. 
 -setColor() sets brush color with given user input. User is reprompted when input is invalid. 
@@ -16,3 +16,9 @@ UPCOMING FEATURES:
 
 3. 
 - Button now clears grid when clicked. 
+
+4. 
+- User can now toggle erase mode with 'e'.
+
+5. 
+- 
