@@ -8,7 +8,9 @@ let rainbowOn = false;
 let fillOn = false;
 let matrix = [];
 let blocks = [];
-let pixelSize;
+
+
+const PIXEL_SIZE = 20;
 
 //ADDED: Records state of grid with the purpose of being saved by user as downloadable image.
 const canvas = document.createElement("canvas");
@@ -60,11 +62,28 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+const imageInput = document.getElementById("imageInput");
+const loadButton = document.getElementById("loadButton");
+
+loadButton.addEventListener("click", () => {
+    imageInput.click();
+});
+
+imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+    imageInput.value = "";
+    if (file) loadImageFile(file);
+    
+});
 //Creates a grid of div blocks of dimension 'd'. Updates matrix so that it corresponds with the color 
 //value of each block. Updates blocks to reference actual block elements. Handles user interactions. 
-function createGrid(d) {
-    matrix = Array.from({length: d}, () => Array(d).fill("white"));   // Fresh data every time a grid is built ("white" = blank)
-    blocks = Array.from({length: d}, () => Array(d).fill(null));      // Clear block table.
+function createGrid(d, startMatrix) {
+    matrix = startMatrix || Array.from({length: d}, () => Array(d).fill("white"));   // Fresh data every time a grid is built ("white" = blank)
+    blocks = Array.from({length: d}, () => Array(d).fill(null)); 
+    
+    canvas.width = d * PIXEL_SIZE;
+    canvas.height = d * PIXEL_SIZE;
+    // Clear block table.
     const container = document.querySelector(".container"); 
 
     // Iterates over every row
@@ -91,11 +110,11 @@ function createGrid(d) {
                 block.style.backgroundColor = newColor; 
                 //ADDED: Paint pixels on canvas. 
                 ctx.fillStyle = newColor;
-                ctx.fillRect(j * pixelSize, i * pixelSize, pixelSize, pixelSize);
+                ctx.fillRect(j * PIXEL_SIZE, i * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
             });
             //ADDED: Paint empty cells on downloadable image white.
-            ctx.fillStyle = 'white';
-            ctx.fillRect(j * pixelSize, i * pixelSize, pixelSize, pixelSize);
+            ctx.fillStyle = matrix[i][j];
+            ctx.fillRect(j * PIXEL_SIZE, i * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 
             //Block behavior on click.
             block.addEventListener('click', () => { if (!fillOn) return; fill(i, j, eraseOn ? "white" : color);});    
@@ -143,7 +162,6 @@ function getDimension() {
             dimension = Number(dimension);
             if (dimension <= 100) {
                 //ADDED: scale pixelsize of downloadable image with grid dimension
-                pixelSize = Math.floor(250/dimension);
                 return dimension;
             }
         }
@@ -191,7 +209,7 @@ function fill(r, c, newColor) {
         blocks[row][col].style.backgroundColor = newColor;
         //ADDED: Paint filled cells on downloadable image.
         ctx.fillStyle = newColor;
-        ctx.fillRect(col * pixelSize, row * pixelSize, pixelSize, pixelSize);
+        ctx.fillRect(col * PIXEL_SIZE, row * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
         //Add neighboring block coordinates to checklist
         stack.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
     }
@@ -199,6 +217,7 @@ function fill(r, c, newColor) {
 
 //Coverts canvas to a link and downloads it as an image file.
 function save() {
+    if (matrix.length === 0) return;
     const image = canvas.toDataURL();
     const link = document.createElement("a");
     link.href = image;
@@ -206,14 +225,70 @@ function save() {
     link.click();
 }
 
-//Playback function. Prompts player for dimension and color value and creates grid with given value. 
-function main() {
-    dimension = getDimension();
-    color = setColor();
-    createGrid(dimension);
+// Converts one pixel's RGBA values to a color string for the matrix
+function rgbaToColor(r, g, b, a) {
+    if (a === 0) return "white";                          // transparent pixel = blank cell
+    if (r === 255 && g === 255 && b === 255) return "white";
+    return `rgb(${r},${g},${b})`;
+}
 
+function loadImageFile(file) {
+   if (file.type !== "image/png") {
+        alert("Please choose a PNG image.");
+        return;
+    }
+
+    const url = URL.createObjectURL(file);   // temporary address for the file
+    const img = new Image();
+
+    img.onload = () => {
+        URL.revokeObjectURL(url);            // free the temporary address
+
+        // FIXED: was img.naturalWidth / pixelSize. pixelSize was undefined on a fresh page (NaN, so every
+        // file was rejected) and, because it depended on the grid size at save time, couldn't be known on load.
+        const size = img.naturalWidth / PIXEL_SIZE;
+        if (img.naturalWidth !== img.naturalHeight || !Number.isInteger(size) || size < 1 || size > 100) {
+            alert("This image doesn't look like one saved by this app.");
+            return;
+        }
+
+        // Draw the image on an offscreen canvas and read its pixels
+        // FIXED: renamed so these no longer shadow the global canvas and ctx (it worked, but was confusing)
+        const tmpCanvas = document.createElement("canvas");
+        tmpCanvas.width = img.naturalWidth;
+        tmpCanvas.height = img.naturalHeight;
+        const tmpCtx = tmpCanvas.getContext("2d");
+        tmpCtx.drawImage(img, 0, 0);
+        const data = tmpCtx.getImageData(0, 0, tmpCanvas.width, tmpCanvas.height).data;
+
+        // Sample the center pixel of every cell
+        const loaded = Array.from({ length: size }, (_, row) =>
+            Array.from({ length: size }, (_, col) => {
+                const x = col * PIXEL_SIZE + Math.floor(PIXEL_SIZE / 2);
+                const y = row * PIXEL_SIZE + Math.floor(PIXEL_SIZE / 2);
+                const i = (y * tmpCanvas.width + x) * 4;       // 4 values per pixel: R, G, B, A
+                return rgbaToColor(data[i], data[i + 1], data[i + 2], data[i + 3]);
+            })
+        );
+
+        // Replace the current grid with the loaded one
+        document.querySelector(".container").replaceChildren();
+        dimension = size;
+        createGrid(size, loaded);
+    };
+
+    img.onerror = () => {
+        URL.revokeObjectURL(url);
+        alert("That file couldn't be read as an image.");
+    };
+
+    img.src = url;
 }
 
 
-
-
+function main() {
+    dimension = getDimension();
+    if (dimension === null) return;           // FIXED: user cancelled the dimension prompt
+    color = setColor();
+    createGrid(dimension);
+}

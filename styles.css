@@ -66,6 +66,14 @@ span {
     font-size: 35px;
 }
 
+#loadButton {
+    height: 50px;
+    background-color: rgb(208, 160, 16);
+    font-weight: bold;
+    color: white;
+    font-size: 35px;
+}
+
 #colorData {
     display: flex;
     height: 20px;
