@@ -63,6 +63,7 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+//ADDED:Brush size handler
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "s" && !event.repeat) {
         if (brushSize < 3) {
@@ -86,6 +87,7 @@ imageInput.addEventListener("change", () => {
     if (file) loadImageFile(file);
     
 });
+
 //Creates a grid of div blocks of dimension 'd'. Updates matrix so that it corresponds with the color 
 //value of each block. Updates blocks to reference actual block elements. Handles user interactions. 
 function createGrid(d, startMatrix) {
@@ -118,6 +120,7 @@ function createGrid(d, startMatrix) {
                 else if (rainbowOn) newColor = `rgb(${randomColor()})`;
                 else newColor = color;
                 //Change hovered block's color value in data
+                //ADDED: 
                 paintBrush(i,j,newColor);
             });
 
@@ -142,6 +145,7 @@ function createGrid(d, startMatrix) {
     console.log(matrix);
 }
 
+//ADDED: Paints a cell at a given (r, c) a color(newColor).
 function paintCell(r, c, newColor) {
     // Skip cells that fall outside the grid
     if (r < 0 || r >= dimension || c < 0 || c >= dimension) return;
@@ -153,6 +157,7 @@ function paintCell(r, c, newColor) {
     ctx.fillRect(c * PIXEL_SIZE, r * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 }
 
+//ADDED: Paints cells in accordance with the users brushSize.
 function paintBrush(i, j, newColor) {
     const offset = Math.floor((brushSize - 1) / 2);
     const start = -offset;
@@ -236,6 +241,7 @@ function fill(r, c, newColor) {
         // check that block at [row, col] isnt already painted
         if (matrix[row][col] !== target) continue;
         // set data block for [row[col] to new color
+        //ADDED:
         paintCell(row,col,newColor);
         //Add neighboring block coordinates to checklist
         stack.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
