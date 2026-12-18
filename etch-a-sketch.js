@@ -6,6 +6,7 @@ let brushOn = true;
 let eraseOn = false;
 let rainbowOn = false;
 let fillOn = false;
+let brushSize = 1;
 let matrix = [];
 let blocks = [];
 
@@ -62,6 +63,16 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === "s" && !event.repeat) {
+        if (brushSize < 3) {
+            brushSize++;
+        }
+        else brushSize = 1;
+        document.getElementById("brushSizeData").textContent = "Brush size: " + String(brushSize);
+    }
+});
+
 const imageInput = document.getElementById("imageInput");
 const loadButton = document.getElementById("loadButton");
 
@@ -106,12 +117,10 @@ function createGrid(d, startMatrix) {
                 if (eraseOn) newColor = "white";
                 else if (rainbowOn) newColor = `rgb(${randomColor()})`;
                 else newColor = color;
-                matrix[i][j] = newColor;
-                block.style.backgroundColor = newColor; 
-                //ADDED: Paint pixels on canvas. 
-                ctx.fillStyle = newColor;
-                ctx.fillRect(j * PIXEL_SIZE, i * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+                //Change hovered block's color value in data
+                paintBrush(i,j,newColor);
             });
+
             //ADDED: Paint empty cells on downloadable image white.
             ctx.fillStyle = matrix[i][j];
             ctx.fillRect(j * PIXEL_SIZE, i * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
@@ -130,8 +139,31 @@ function createGrid(d, startMatrix) {
         
         container.appendChild(row);
     }
+    console.log(matrix);
 }
 
+function paintCell(r, c, newColor) {
+    // Skip cells that fall outside the grid
+    if (r < 0 || r >= dimension || c < 0 || c >= dimension) return;
+
+    matrix[r][c] = newColor;
+    blocks[r][c].style.backgroundColor = newColor;
+
+    ctx.fillStyle = newColor;
+    ctx.fillRect(c * PIXEL_SIZE, r * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+}
+
+function paintBrush(i, j, newColor) {
+    const offset = Math.floor((brushSize - 1) / 2);
+    const start = -offset;
+    const end = start + brushSize - 1;
+
+    for (let di = start; di <= end; di++) {
+        for (let dj = start; dj <= end; dj++) {
+            paintCell(i + di, j + dj, newColor);
+        }
+    }
+}
 //Deletes grid by iterating over it and deleting each block. 
 function deleteGrid() {
     const container = document.querySelector(".container");
@@ -204,12 +236,7 @@ function fill(r, c, newColor) {
         // check that block at [row, col] isnt already painted
         if (matrix[row][col] !== target) continue;
         // set data block for [row[col] to new color
-        matrix[row][col] = newColor;
-        // Set block at [row][col] to new color
-        blocks[row][col].style.backgroundColor = newColor;
-        //ADDED: Paint filled cells on downloadable image.
-        ctx.fillStyle = newColor;
-        ctx.fillRect(col * PIXEL_SIZE, row * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+        paintCell(row,col,newColor);
         //Add neighboring block coordinates to checklist
         stack.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
     }
