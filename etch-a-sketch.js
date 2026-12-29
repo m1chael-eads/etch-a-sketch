@@ -96,13 +96,13 @@ function toggleColor() {
 function toggleFill() {
     fillOn = !fillOn;
     document.getElementById('fillData').textContent = fillOn ? 'Fill: On' : 'Fill: Off';
-    document.getElementById('fillTool').classList.toggle('active', fillOn);
+    document.getElementById('fillButton').classList.toggle('active', fillOn);
 }
 
 function toggleErase() {
     eraseOn = !eraseOn;
     document.getElementById('eraseData').textContent = eraseOn ? 'Erase: On' : 'Erase: Off';
-    document.getElementById('eraseTool').classList.toggle('active', eraseOn);
+    document.getElementById('eraseButton').classList.toggle('active', eraseOn);
 }
 
 //Creates a grid of div blocks of dimension 'd'. Updates matrix so that it corresponds with the color 
