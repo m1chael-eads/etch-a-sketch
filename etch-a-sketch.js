@@ -88,6 +88,7 @@ function toggleBrushSize() {
 }
 
 function toggleColor() {
+
     color = setColor();
     document.getElementById('colorData').style.backgroundColor = color;
     document.getElementById('colorButton').style.backgroundColor = color;
@@ -221,20 +222,26 @@ function getDimension() {
                 return dimension;
             }
         }
+        else return null;
 }
 
 //Prompts user for a string to be used as a color value. Keeps reprompting until valid 
 //input is entered. 
 function setColor() {
 while (true) {
-let color = prompt("Choose your color");
-if (color != null) {color.trim().toLowerCase();}
-if (CSS.supports("color", color)) {
+const input = prompt("Choose your color");
+
+//User hit cancel : or prompt returned null (ask again)
+if (input === null) continue;
+
+const color = color.trim().toLowerCase();
+
+//Accept only non-empty values that CSS recognizes as a color. 
+if (color && CSS.supports("color", color)) {
  document.getElementById('colorData').style.backgroundColor = color;
  return color;
   }
  }
- 
 }
 
 //deletes current grid and creates a new empty grid with the same dimension. 
@@ -340,7 +347,7 @@ function loadImageFile(file) {
 
 function main() {
     dimension = getDimension();
-    if (dimension === null) return;           // FIXED: user cancelled the dimension prompt
+    if (dimension === null || undefined) return;           // FIXED: user cancelled the dimension prompt
     color = setColor();
     createGrid(dimension);
 }
