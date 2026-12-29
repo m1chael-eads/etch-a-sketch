@@ -30,49 +30,34 @@ document.addEventListener('keydown', (event) => {
 
 //Color change handler.
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "c" && !event.repeat) {
-        color = setColor();
-        document.getElementById('colorData').style.backgroundColor = color;
-    }
+    if (event.key.toLowerCase() === "c" && !event.repeat) toggleColor();
 });
+document.getElementById('colorButton').addEventListener('click', toggleColor);
 
 //Erase handler.
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "e" && !event.repeat) {
-        eraseOn = !eraseOn;
-        if (eraseOn) document.getElementById('eraseData').textContent = 'Erase: On';
-        else document.getElementById('eraseData').textContent = 'Erase: Off';
-    }
+    if (event.key.toLowerCase() === "e" && !event.repeat) toggleErase();
 });
+document.getElementById('eraseButton').addEventListener('click', toggleErase);
 
 //Rainbow mode handler.
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "r" && !event.repeat) {
-        rainbowOn = !rainbowOn;
-        if (rainbowOn) document.getElementById('rainbowData').textContent = 'Rainbow: On';
-        else document.getElementById('rainbowData').textContent = 'Rainbow: Off';
-    }
+    if (event.key.toLowerCase() === "r" && !event.repeat) toggleRainbow();
 });
+document.getElementById('rainbowButton').addEventListener('click', toggleRainbow);
 
 //Fill tool handler.
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "f" && !event.repeat) {
-        fillOn = !fillOn;
-        if (fillOn) document.getElementById('fillData').textContent = 'Fill: On';
-        else document.getElementById('fillData').textContent = 'Fill: Off';
-    }
+    if (event.key.toLowerCase() === "f" && !event.repeat) toggleFill(); 
 });
+document.getElementById('fillButton').addEventListener('click', toggleFill);
 
 //ADDED:Brush size handler
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "s" && !event.repeat) {
-        if (brushSize < 3) {
-            brushSize++;
-        }
-        else brushSize = 1;
-        document.getElementById("brushSizeData").textContent = "Brush size: " + String(brushSize);
-    }
+    if (event.key.toLowerCase() === "s" && !event.repeat) toggleBrushSize();
 });
+document.getElementById('brushButton').addEventListener('click', toggleBrushSize);
+
 
 const imageInput = document.getElementById("imageInput");
 const loadButton = document.getElementById("loadButton");
@@ -87,6 +72,38 @@ imageInput.addEventListener("change", () => {
     if (file) loadImageFile(file);
     
 });
+
+function toggleRainbow() {
+    rainbowOn = !rainbowOn;
+    if (rainbowOn) document.getElementById('rainbowData').textContent = 'Rainbow: On';
+    else document.getElementById('rainbowData').textContent = 'Rainbow: Off';
+}
+
+function toggleBrushSize() {
+     if (brushSize < 3) {
+            brushSize++;
+        }
+        else brushSize = 1;
+        document.getElementById("brushSizeData").textContent = "Brush size: " + String(brushSize);
+}
+
+function toggleColor() {
+    color = setColor();
+    document.getElementById('colorData').style.backgroundColor = color;
+    document.getElementById('colorButton').style.backgroundColor = color;
+    }
+
+function toggleFill() {
+    fillOn = !fillOn;
+    document.getElementById('fillData').textContent = fillOn ? 'Fill: On' : 'Fill: Off';
+    document.getElementById('fillTool').classList.toggle('active', fillOn);
+}
+
+function toggleErase() {
+    eraseOn = !eraseOn;
+    document.getElementById('eraseData').textContent = eraseOn ? 'Erase: On' : 'Erase: Off';
+    document.getElementById('eraseTool').classList.toggle('active', eraseOn);
+}
 
 //Creates a grid of div blocks of dimension 'd'. Updates matrix so that it corresponds with the color 
 //value of each block. Updates blocks to reference actual block elements. Handles user interactions. 
@@ -144,6 +161,8 @@ function createGrid(d, startMatrix) {
     }
     console.log(matrix);
 }
+
+//Erase handler.
 
 //ADDED: Paints a cell at a given (r, c) a color(newColor).
 function paintCell(r, c, newColor) {
