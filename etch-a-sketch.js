@@ -81,8 +81,8 @@ imageInput.addEventListener("change", () => {
 
 function toggleRainbow() {
     rainbowOn = !rainbowOn;
-    if (rainbowOn) document.getElementById('rainbowData').textContent = 'Rainbow: On';
-    else document.getElementById('rainbowData').textContent = 'Rainbow: Off';
+    document.getElementById('rainbowData').textContent = rainbowOn ? 'Rainbow: On' : 'Rainbow: Off';
+    document.getElementById('rainbowButton').classList.toggle('active', rainbowOn);
 }
 
 function toggleBrushSize() {
@@ -91,6 +91,7 @@ function toggleBrushSize() {
         }
         else brushSize = 1;
         document.getElementById("brushSizeData").textContent = "Brush size: " + String(brushSize);
+        document.getElementById("brushButton").textContent = String(brushSize);
 }
 
 //ADDED: Sets value of color picker to 'color' and toggles event listener. 
