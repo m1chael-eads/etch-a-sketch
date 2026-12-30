@@ -58,7 +58,10 @@ document.addEventListener('keydown', (event) => {
 });
 document.getElementById('brushButton').addEventListener('click', toggleBrushSize);
 
+//ADDED: Reference to color wheel on DOM.
 const colorPicker = document.getElementById('colorPicker');
+
+//ADDED: Updates brush color to one selected on wheel
 colorPicker.addEventListener('change', () => {
     applyColor(colorPicker.value);
 });
@@ -90,6 +93,7 @@ function toggleBrushSize() {
         document.getElementById("brushSizeData").textContent = "Brush size: " + String(brushSize);
 }
 
+//ADDED: Sets value of color picker to 'color' and toggles event listener. 
 function toggleColor() {
     // Seed the picker with the current brush color (convert named colors via computed style if needed)
     colorPicker.value = color; // e.g. "#000000" or a hex derived from current color
@@ -226,7 +230,7 @@ function getDimension() {
         else return null;
 }
 
-
+//ADDED: Updates users brush color value, sets button background and swatch to newColor.
 function applyColor(newColor) {
     color = newColor;
     document.getElementById('colorData').style.backgroundColor = newColor;
@@ -336,6 +340,7 @@ function loadImageFile(file) {
 
 function main() {
     dimension = getDimension();
+    //REMOVED: Brush color defaults to black on start in order to prevent data type mismatch
     if (dimension === null || undefined) return;           // FIXED: user cancelled the dimension prompt
     createGrid(dimension);
 }
