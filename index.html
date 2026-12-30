@@ -1,36 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <link rel="stylesheet" href="styles.css">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <button onclick="main()">Start Drawing</button>
-    <button id="clearGrid" onclick="clearGrid()">Clear Grid</button>
-     <button id="saveImage" onclick="save()">Save Image</button>
-     <button id="loadButton"><input type="file" id="imageInput" accept="image/png" hidden></input>Load Image</button>
-    <div class="container">
-        
-    </div>
-    <div class="toolbar">
-        <button class="tool-item" id="rainbowButton">🌈</button>
-        <button class="tool-item" id="fillButton">🪣</button>
-        <button class="tool-item" id="brushButton">🖌️</button>
-        <button class="tool-item" id="colorButton">🎨</button>
-        <button class="tool-item" id="eraseButton">🧽</button>
-    </div>
-    <div class= "dashboard">
-        <div id="dashboard-container">
-            <div class="dashboard-item"> <span id="brushData">Brush: On</span></div>
-            <div class="dashboard-item"> <span id="rainbowData">Rainbow: Off </span></div>
-            <div class="dashboard-item"><span id="eraseData" >Erase: Off </span></div>
-            <div class="dashboard-item"><span id="fillData" >Fill: Off</span></div>
-            <div class="dashboard-item"><span id="brushSizeData" >Brush Size: 1</span></div>
-            <div  class="dashboard-item">Color:<div id="colorData"> </div></div>
+    <input type="color" id="colorPicker" value="#000000" hidden>
+    <head>
+        <link rel="stylesheet" href="styles.css">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document</title>
+    </head>
+    <body>
+        <button onclick="main()">Start Drawing</button>
+        <button id="clearGrid" onclick="clearGrid()">Clear Grid</button>
+        <button id="saveImage" onclick="save()">Save Image</button>
+        <button id="loadButton"><input type="file" id="imageInput" accept="image/png" hidden></input>Load Image</button>
+        <div class="container">
+            
         </div>
-    </div>
-    <script src="etch-a-sketch.js"></script>
-</body>
+        <div class="toolbar">
+            <button class="tool-item" id="rainbowButton">🌈</button>
+            <button class="tool-item" id="fillButton">🪣</button>
+            <button class="tool-item" id="brushButton">🖌️</button>
+            <button class="tool-item" id="colorButton">🎨</button>
+            <button class="tool-item" id="eraseButton">🧽</button>
+        </div>
+        <div class= "dashboard">
+            <div id="dashboard-container">
+                <div class="dashboard-item"> <span id="brushData">Brush: On</span></div>
+                <div class="dashboard-item"> <span id="rainbowData">Rainbow: Off </span></div>
+                <div class="dashboard-item"><span id="eraseData" >Erase: Off </span></div>
+                <div class="dashboard-item"><span id="fillData" >Fill: Off</span></div>
+                <div class="dashboard-item"><span id="brushSizeData" >Brush Size: 1</span></div>
+                <div  class="dashboard-item">Color:<div id="colorData"> </div></div>
+            </div>
+        </div>
+        <script src="etch-a-sketch.js"></script>
+    </body>
 </html>

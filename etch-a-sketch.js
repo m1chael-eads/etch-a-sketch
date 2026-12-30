@@ -58,14 +58,17 @@ document.addEventListener('keydown', (event) => {
 });
 document.getElementById('brushButton').addEventListener('click', toggleBrushSize);
 
+const colorPicker = document.getElementById('colorPicker');
+colorPicker.addEventListener('change', () => {
+    applyColor(colorPicker.value);
+});
 
-const imageInput = document.getElementById("imageInput");
 const loadButton = document.getElementById("loadButton");
-
 loadButton.addEventListener("click", () => {
     imageInput.click();
 });
 
+const imageInput = document.getElementById("imageInput");
 imageInput.addEventListener("change", () => {
     const file = imageInput.files[0];
     imageInput.value = "";
@@ -88,12 +91,10 @@ function toggleBrushSize() {
 }
 
 function toggleColor() {
-
-    color = setColor();
-    document.getElementById('colorData').style.backgroundColor = color;
-    document.getElementById('colorButton').style.backgroundColor = color;
-    }
-
+    // Seed the picker with the current brush color (convert named colors via computed style if needed)
+    colorPicker.value = color; // e.g. "#000000" or a hex derived from current color
+    colorPicker.click();
+}
 function toggleFill() {
     fillOn = !fillOn;
     document.getElementById('fillData').textContent = fillOn ? 'Fill: On' : 'Fill: Off';
@@ -225,23 +226,11 @@ function getDimension() {
         else return null;
 }
 
-//Prompts user for a string to be used as a color value. Keeps reprompting until valid 
-//input is entered. 
-function setColor() {
-while (true) {
-const input = prompt("Choose your color");
 
-//User hit cancel : or prompt returned null (ask again)
-if (input === null) continue;
-
-const color = color.trim().toLowerCase();
-
-//Accept only non-empty values that CSS recognizes as a color. 
-if (color && CSS.supports("color", color)) {
- document.getElementById('colorData').style.backgroundColor = color;
- return color;
-  }
- }
+function applyColor(newColor) {
+    color = newColor;
+    document.getElementById('colorData').style.backgroundColor = newColor;
+    document.getElementById('colorButton').style.backgroundColor = newColor;
 }
 
 //deletes current grid and creates a new empty grid with the same dimension. 
@@ -348,6 +337,5 @@ function loadImageFile(file) {
 function main() {
     dimension = getDimension();
     if (dimension === null || undefined) return;           // FIXED: user cancelled the dimension prompt
-    color = setColor();
     createGrid(dimension);
 }
