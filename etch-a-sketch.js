@@ -340,6 +340,7 @@ function loadImageFile(file) {
 
 
 function main() {
+    if (dimension != 0) {deleteGrid(); dimension = 0}
     dimension = getDimension();
     //REMOVED: Brush color defaults to black on start in order to prevent data type mismatch
     if (dimension === null || undefined) return;           // FIXED: user cancelled the dimension prompt
