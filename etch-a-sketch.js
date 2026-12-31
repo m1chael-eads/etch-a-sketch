@@ -1,5 +1,5 @@
 
-// Converts any valid CSS color into one canonical format for storage and comparison.
+// ADDED: Converts any valid CSS color into one canonical format for storage and comparison.
 const colorNormalizer = document.createElement("canvas").getContext("2d");
 
 let currentDimension = 0;
@@ -16,12 +16,13 @@ let blocks = [];
 
 const PIXEL_SIZE = 20;
 
-//ADDED: Records state of grid with the purpose of being saved by user as downloadable image.
+//Records state of grid with the purpose of being saved by user as downloadable image.
 const canvas = document.createElement("canvas");
 canvas.width = 250;
 canvas.height = 250;
 const ctx = canvas.getContext("2d");
 
+//ADDED: White as hex value
 const BLANK_COLOR = normalizeColor("white");
 
 //Brush lift handler.
@@ -57,25 +58,27 @@ document.addEventListener('keydown', (event) => {
 });
 document.getElementById('fillButton').addEventListener('click', toggleFill);
 
-//ADDED:Brush size handler
+//Brush size handler
 document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === "s" && !event.repeat) toggleBrushSize();
 });
 document.getElementById('brushButton').addEventListener('click', toggleBrushSize);
 
-//ADDED: Reference to color wheel on DOM.
+//Reference to color wheel on DOM.
 const colorPicker = document.getElementById('colorPicker');
 
-//ADDED: Updates brush color to one selected on wheel
+//Updates brush color to one selected on wheel
 colorPicker.addEventListener('change', () => {
     applyColor(colorPicker.value);
 });
 
+//Triggers file picker on button click.
 const loadButton = document.getElementById("loadButton");
 loadButton.addEventListener("click", () => {
     imageInput.click();
 });
 
+//Get PNG file selected by user and pass into load function
 const imageInput = document.getElementById("imageInput");
 imageInput.addEventListener("change", () => {
     const file = imageInput.files[0];
@@ -85,7 +88,7 @@ imageInput.addEventListener("change", () => {
 });
 
 
-// Converts any valid CSS color into one canonical format for storage and comparison.
+// ADDED: Converts any valid CSS color into one canonical format for storage and comparison.
 function normalizeColor(value) {
     if (typeof value !== "string" || !CSS.supports("color", value)) return null;
     colorNormalizer.fillStyle = "#000000";
@@ -183,9 +186,9 @@ function createGrid(d, startMatrix) {
     console.log(matrix);
 }
 
-//Erase handler.
 
-//ADDED: Paints a cell at a given (r, c) a color(newColor).
+
+//Paints a cell at a given (r, c) a color(newColor).
 function paintCell(r, c, newColor) {
     // Skip cells that fall outside the grid
     if (r < 0 || r >= dimension || c < 0 || c >= dimension) return;
@@ -200,7 +203,7 @@ function paintCell(r, c, newColor) {
     ctx.fillRect(c * PIXEL_SIZE, r * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 }
 
-//ADDED: Paints cells in accordance with the users brushSize.
+//Paints cells in accordance with the users brushSize.
 function paintBrush(i, j, newColor) {
     const offset = Math.floor((brushSize - 1) / 2);
     const start = -offset;
@@ -234,9 +237,7 @@ function randomColor() {
     return [Math.floor(Math.random() * 256), Math.floor(Math.random() * 256), Math.floor(Math.random() * 256)];
 }
 
-//Prompts user to enter a number for their grid dimension and returns it.
-//FIXED: Sets user prompt value to local variables 'input,value' instead of global 'dimension'. Has effect of fixing frozen canvas bug when user cancels prompt. 
-//      Returns a number when a user inputs one and null otherwise.
+//Prompts user to enter a number for their grid dimension and returns it. Returns null on cancel or invalid input.
 function getDimension() {
     const input = prompt("Choose your grid dimension");
     if (input === null) return null;
@@ -248,14 +249,19 @@ function getDimension() {
     return null;
 }
 
-//ADDED: Updates users brush color value, sets button background and swatch to newColor.
+
+
+// Updates users brush color value, sets button background and swatch to newColor.
 function applyColor(newColor) {
+    //ADDED: newColor is normalized before evaluating. 
     const normalized = normalizeColor(newColor);
     if (!normalized) return;
     color = normalized;
     document.getElementById('colorData').style.backgroundColor = normalized;
     document.getElementById('colorButton').style.backgroundColor = normalized;
 }
+
+//ADDED: Initialize color button and swatch on startup
 applyColor(color);
 
 //deletes current grid and creates a new empty grid with the same dimension. 
@@ -266,6 +272,7 @@ function clearGrid() {
 
 //Fills unpainted region with selected color.
 function fill(r, c, newColor) {
+    //ADDED: newColor is normalized before evaluating. 
     newColor = normalizeColor(newColor);
     if (!newColor) return;
     // function fills all blocks with this color
@@ -283,7 +290,6 @@ function fill(r, c, newColor) {
         // check that block at [row, col] isnt already painted
         if (matrix[row][col] !== target) continue;
         // set data block for [row[col] to new color
-        //ADDED:
         paintCell(row,col,newColor);
         //Add neighboring block coordinates to checklist
         stack.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
@@ -302,6 +308,7 @@ function save() {
 
 // Converts one pixel's RGBA values to a color string for the matrix
 function rgbaToColor(r, g, b, a) {
+    //FIXED: Returns normalized color value instead of string. 
     if (a === 0) return BLANK_COLOR;                          // transparent pixel = blank cell
     if (r === 255 && g === 255 && b === 255) return BLANK_COLOR;
     return normalizeColor(`rgb(${r},${g},${b})`) || BLANK_COLOR;
@@ -319,16 +326,12 @@ function loadImageFile(file) {
     img.onload = () => {
         URL.revokeObjectURL(url);            // free the temporary address
 
-        // FIXED: was img.naturalWidth / pixelSize. pixelSize was undefined on a fresh page (NaN, so every
-        // file was rejected) and, because it depended on the grid size at save time, couldn't be known on load.
         const size = img.naturalWidth / PIXEL_SIZE;
         if (img.naturalWidth !== img.naturalHeight || !Number.isInteger(size) || size < 1 || size > 100) {
             alert("This image doesn't look like one saved by this app.");
             return;
         }
 
-        // Draw the image on an offscreen canvas and read its pixels
-        // FIXED: renamed so these no longer shadow the global canvas and ctx (it worked, but was confusing)
         const tmpCanvas = document.createElement("canvas");
         tmpCanvas.width = img.naturalWidth;
         tmpCanvas.height = img.naturalHeight;
@@ -360,8 +363,9 @@ function loadImageFile(file) {
     img.src = url;
 }
 
- //FIXED: global variable dimension only gets set AFTER input validation. Has effect of fixing dissapearing grid bug
-//       when user cancels dimension prompt. Changes only get made when a user enters a valid input. 
+ 
+//Receives dimension value from user and validates it. If valid, sets global 'dimension' to that value and creates grid of that size. 
+//If input is invalid, does nothing.  
 function main() {
     const newDimension = getDimension();
     if (newDimension === null) return;
