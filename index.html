@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-    <input type="color" id="colorPicker" value="#000000" hidden>
     <head>
         <link rel="stylesheet" href="styles.css">
         <meta charset="UTF-8">
@@ -11,10 +10,11 @@
         <button onclick="main()">Start Drawing</button>
         <button id="clearGrid" onclick="clearGrid()">Clear Grid</button>
         <button id="saveImage" onclick="save()">Save Image</button>
-        <button id="loadButton"><input type="file" id="imageInput" accept="image/png" hidden></input>Load Image</button>
-        <div class="container">
-            
-        </div>
+        <button id="loadButton">Load Image</button>
+        <input type="file" id="imageInput" accept="image/png" hidden>
+
+        <div class="container"></div>
+
         <div class="toolbar">
             <button class="tool-item" id="rainbowButton">🌈</button>
             <button class="tool-item" id="fillButton">🪣</button>
@@ -32,6 +32,7 @@
                 <div  class="dashboard-item">Color:<div id="colorData"> </div></div>
             </div>
         </div>
+        <input type="color" id="colorPicker" value="#000000" class="visually-hidden">
         <script src="etch-a-sketch.js"></script>
     </body>
 </html>
