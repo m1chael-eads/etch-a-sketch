@@ -1,5 +1,5 @@
 
-// ADDED: Converts any valid CSS color into one canonical format for storage and comparison.
+//Converts any valid CSS color into one canonical format for storage and comparison.
 const colorNormalizer = document.createElement("canvas").getContext("2d");
 
 let currentDimension = 0;
@@ -22,46 +22,46 @@ canvas.width = 250;
 canvas.height = 250;
 const ctx = canvas.getContext("2d");
 
-//ADDED: White as hex value
+//White as hex value
 const BLANK_COLOR = normalizeColor("white");
 
-//Brush lift handler.
+//ADDED: Checks if user is using a keyboard shortcut or text area return true. Return false otherwise. 
+function shouldIgnoreShortcut(event) {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return true;
+
+    const target = event.target;
+    return target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT"
+    );
+}
+
+function toggleBrushLift() {
+    brushOn = !brushOn;
+    document.getElementById('brushData').textContent = brushOn ? 'Brush: On' : 'Brush: Off';
+}
+
+//ADDED: Keyboard shortcuts under one central event listener. Does nothing when user uses keyboard shortcuts. 
+//       Activates appropriate functions otherwise.
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "l" && !event.repeat) {
-        brushOn = !brushOn;
-        if (brushOn) document.getElementById('brushData').textContent = 'Brush: On';
-        else document.getElementById('brushData').textContent = 'Brush: Off';
-    }
+    if (shouldIgnoreShortcut(event)) return;
+
+    const key = event.key.toLowerCase();
+    if (key === "l") toggleBrushLift();
+    else if (key === "c") toggleColor();
+    else if (key === "e") toggleErase();
+    else if (key === "r") toggleRainbow();
+    else if (key === "f") toggleFill();
+    else if (key === "s") toggleBrushSize();
 });
 
-//Color change handler.
-document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "c" && !event.repeat) toggleColor();
-});
+//Toolbar button handlers.
 document.getElementById('colorButton').addEventListener('click', toggleColor);
-
-//Erase handler.
-document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "e" && !event.repeat) toggleErase();
-});
 document.getElementById('eraseButton').addEventListener('click', toggleErase);
-
-//Rainbow mode handler.
-document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "r" && !event.repeat) toggleRainbow();
-});
 document.getElementById('rainbowButton').addEventListener('click', toggleRainbow);
-
-//Fill tool handler.
-document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "f" && !event.repeat) toggleFill(); 
-});
 document.getElementById('fillButton').addEventListener('click', toggleFill);
-
-//Brush size handler
-document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === "s" && !event.repeat) toggleBrushSize();
-});
 document.getElementById('brushButton').addEventListener('click', toggleBrushSize);
 
 //Reference to color wheel on DOM.
@@ -88,7 +88,7 @@ imageInput.addEventListener("change", () => {
 });
 
 
-// ADDED: Converts any valid CSS color into one canonical format for storage and comparison.
+//Converts any valid CSS color into one canonical format for storage and comparison.
 function normalizeColor(value) {
     if (typeof value !== "string" || !CSS.supports("color", value)) return null;
     colorNormalizer.fillStyle = "#000000";
@@ -111,7 +111,7 @@ function toggleBrushSize() {
         document.getElementById("brushButton").textContent = String(brushSize);
 }
 
-//ADDED: Sets value of color picker to 'color' and toggles event listener. 
+//Sets value of color picker to 'color' and toggles event listener. 
 function toggleColor() {
     // Seed the picker with the current brush color (always canonical from normalizeColor)
     colorPicker.value = color;
@@ -165,7 +165,7 @@ function createGrid(d, startMatrix) {
                 paintBrush(i,j,newColor);
             });
 
-            //ADDED: Paint empty cells on downloadable image white.
+            //Paint empty cells on downloadable image white.
             ctx.fillStyle = matrix[i][j];
             ctx.fillRect(j * PIXEL_SIZE, i * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 
@@ -253,7 +253,7 @@ function getDimension() {
 
 // Updates users brush color value, sets button background and swatch to newColor.
 function applyColor(newColor) {
-    //ADDED: newColor is normalized before evaluating. 
+    //newColor is normalized before evaluating. 
     const normalized = normalizeColor(newColor);
     if (!normalized) return;
     color = normalized;
@@ -261,7 +261,7 @@ function applyColor(newColor) {
     document.getElementById('colorButton').style.backgroundColor = normalized;
 }
 
-//ADDED: Initialize color button and swatch on startup
+//Initialize color button and swatch on startup
 applyColor(color);
 
 //deletes current grid and creates a new empty grid with the same dimension. 
@@ -272,7 +272,7 @@ function clearGrid() {
 
 //Fills unpainted region with selected color.
 function fill(r, c, newColor) {
-    //ADDED: newColor is normalized before evaluating. 
+    //newColor is normalized before evaluating. 
     newColor = normalizeColor(newColor);
     if (!newColor) return;
     // function fills all blocks with this color
