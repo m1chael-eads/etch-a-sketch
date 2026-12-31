@@ -1,7 +1,10 @@
 
+// Converts any valid CSS color into one canonical format for storage and comparison.
+const colorNormalizer = document.createElement("canvas").getContext("2d");
+
 let currentDimension = 0;
 let dimension = null;
-let color = 'black';
+let color = normalizeColor("black");
 let brushOn = true;
 let eraseOn = false;
 let rainbowOn = false;
@@ -18,6 +21,8 @@ const canvas = document.createElement("canvas");
 canvas.width = 250;
 canvas.height = 250;
 const ctx = canvas.getContext("2d");
+
+const BLANK_COLOR = normalizeColor("white");
 
 //Brush lift handler.
 document.addEventListener('keydown', (event) => {
@@ -79,6 +84,15 @@ imageInput.addEventListener("change", () => {
     
 });
 
+
+// Converts any valid CSS color into one canonical format for storage and comparison.
+function normalizeColor(value) {
+    if (typeof value !== "string" || !CSS.supports("color", value)) return null;
+    colorNormalizer.fillStyle = "#000000";
+    colorNormalizer.fillStyle = value;
+    return colorNormalizer.fillStyle;
+}
+
 function toggleRainbow() {
     rainbowOn = !rainbowOn;
     document.getElementById('rainbowData').textContent = rainbowOn ? 'Rainbow: On' : 'Rainbow: Off';
@@ -96,8 +110,8 @@ function toggleBrushSize() {
 
 //ADDED: Sets value of color picker to 'color' and toggles event listener. 
 function toggleColor() {
-    // Seed the picker with the current brush color (convert named colors via computed style if needed)
-    colorPicker.value = color; // e.g. "#000000" or a hex derived from current color
+    // Seed the picker with the current brush color (always canonical from normalizeColor)
+    colorPicker.value = color;
     colorPicker.click();
 }
 function toggleFill() {
@@ -115,7 +129,7 @@ function toggleErase() {
 //Creates a grid of div blocks of dimension 'd'. Updates matrix so that it corresponds with the color 
 //value of each block. Updates blocks to reference actual block elements. Handles user interactions. 
 function createGrid(d, startMatrix) {
-    matrix = startMatrix || Array.from({length: d}, () => Array(d).fill("white"));   // Fresh data every time a grid is built ("white" = blank)
+    matrix = startMatrix || Array.from({length: d}, () => Array(d).fill(BLANK_COLOR));   // Fresh data every time a grid is built (blank)
     blocks = Array.from({length: d}, () => Array(d).fill(null)); 
     
     canvas.width = d * PIXEL_SIZE;
@@ -140,7 +154,7 @@ function createGrid(d, startMatrix) {
             block.addEventListener('mouseover', () => { 
                if (!brushOn || fillOn) return;
                 let newColor;
-                if (eraseOn) newColor = "white";
+                if (eraseOn) newColor = BLANK_COLOR;
                 else if (rainbowOn) newColor = `rgb(${randomColor()})`;
                 else newColor = color;
                 //Change hovered block's color value in data
@@ -153,7 +167,7 @@ function createGrid(d, startMatrix) {
             ctx.fillRect(j * PIXEL_SIZE, i * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 
             //Block behavior on click.
-            block.addEventListener('click', () => { if (!fillOn) return; fill(i, j, eraseOn ? "white" : color);});    
+            block.addEventListener('click', () => { if (!fillOn) return; fill(i, j, eraseOn ? BLANK_COLOR : color);});    
 
             //Update data to match color of blocks.
             block.style.backgroundColor = matrix[i][j]; 
@@ -175,6 +189,9 @@ function createGrid(d, startMatrix) {
 function paintCell(r, c, newColor) {
     // Skip cells that fall outside the grid
     if (r < 0 || r >= dimension || c < 0 || c >= dimension) return;
+
+    newColor = normalizeColor(newColor);
+    if (!newColor) return;
 
     matrix[r][c] = newColor;
     blocks[r][c].style.backgroundColor = newColor;
@@ -214,29 +231,32 @@ function deleteGrid() {
 
 //Returns array of 3 numbers that corresponds to rgb value of a random color. 
 function randomColor() {
-    return [(Math.random()*256).toFixed(),(Math.random()*256).toFixed(),(Math.random()*256).toFixed()].map(Number);
+    return [Math.floor(Math.random() * 256), Math.floor(Math.random() * 256), Math.floor(Math.random() * 256)];
 }
 
-//Prompts user to enter a number which is set to 'dimension' and used to create a grid. 
+//Prompts user to enter a number for their grid dimension and returns it.
+//FIXED: Sets user prompt value to local variables 'input,value' instead of global 'dimension'. Has effect of fixing frozen canvas bug when user cancels prompt. 
+//      Returns a number when a user inputs one and null otherwise.
 function getDimension() {
-        dimension = prompt("Choose your grid dimension");
-        dimension = Number(dimension);
-        if (Number.isInteger(dimension) && dimension > 0 && dimension <= 100) {
-            dimension = Number(dimension);
-            if (dimension <= 100) {
-                //ADDED: scale pixelsize of downloadable image with grid dimension
-                return dimension;
-            }
-        }
-        else return null;
+    const input = prompt("Choose your grid dimension");
+    if (input === null) return null;
+
+    const value = Number(input);
+    if (Number.isInteger(value) && value > 0 && value <= 100) {
+        return value;
+    }
+    return null;
 }
 
 //ADDED: Updates users brush color value, sets button background and swatch to newColor.
 function applyColor(newColor) {
-    color = newColor;
-    document.getElementById('colorData').style.backgroundColor = newColor;
-    document.getElementById('colorButton').style.backgroundColor = newColor;
+    const normalized = normalizeColor(newColor);
+    if (!normalized) return;
+    color = normalized;
+    document.getElementById('colorData').style.backgroundColor = normalized;
+    document.getElementById('colorButton').style.backgroundColor = normalized;
 }
+applyColor(color);
 
 //deletes current grid and creates a new empty grid with the same dimension. 
 function clearGrid() {
@@ -246,6 +266,8 @@ function clearGrid() {
 
 //Fills unpainted region with selected color.
 function fill(r, c, newColor) {
+    newColor = normalizeColor(newColor);
+    if (!newColor) return;
     // function fills all blocks with this color
     const target = matrix[r][c];
     // Function stops if selected block is already colored.
@@ -280,9 +302,9 @@ function save() {
 
 // Converts one pixel's RGBA values to a color string for the matrix
 function rgbaToColor(r, g, b, a) {
-    if (a === 0) return "white";                          // transparent pixel = blank cell
-    if (r === 255 && g === 255 && b === 255) return "white";
-    return `rgb(${r},${g},${b})`;
+    if (a === 0) return BLANK_COLOR;                          // transparent pixel = blank cell
+    if (r === 255 && g === 255 && b === 255) return BLANK_COLOR;
+    return normalizeColor(`rgb(${r},${g},${b})`) || BLANK_COLOR;
 }
 
 function loadImageFile(file) {
@@ -338,11 +360,12 @@ function loadImageFile(file) {
     img.src = url;
 }
 
-
+ //FIXED: global variable dimension only gets set AFTER input validation. Has effect of fixing dissapearing grid bug
+//       when user cancels dimension prompt. Changes only get made when a user enters a valid input. 
 function main() {
-    if (dimension != 0) {deleteGrid(); dimension = 0}
-    dimension = getDimension();
-    //REMOVED: Brush color defaults to black on start in order to prevent data type mismatch
-    if (dimension === null || undefined) return;           // FIXED: user cancelled the dimension prompt
+    const newDimension = getDimension();
+    if (newDimension === null) return;
+    document.querySelector(".container").replaceChildren();
+    dimension = newDimension;
     createGrid(dimension);
 }
