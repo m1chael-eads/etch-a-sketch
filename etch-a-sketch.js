@@ -215,22 +215,6 @@ function paintBrush(i, j, newColor) {
         }
     }
 }
-//Deletes grid by iterating over it and deleting each block. 
-function deleteGrid() {
-    const container = document.querySelector(".container");
-    //Iterate over every row. 
-    for(let i = 0; i < dimension; i++) {
-        const row = document.querySelector(".row");
-        //Iterate over every column. 
-        let j = 0;
-        while (j < dimension) {
-            const block = document.querySelector(".block");
-            row.removeChild(block);
-            j++;
-        }
-        container.removeChild(row);
-    }
-}
 
 //Returns array of 3 numbers that corresponds to rgb value of a random color. 
 function randomColor() {
@@ -266,7 +250,8 @@ applyColor(color);
 
 //deletes current grid and creates a new empty grid with the same dimension. 
 function clearGrid() {
-    deleteGrid();
+    if (dimension === null) return;
+    document.querySelector(".container").replaceChildren();
     createGrid(dimension);
 }
 

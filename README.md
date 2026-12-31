@@ -6,31 +6,31 @@ A browser-based pixel drawing app built with plain HTML, CSS, and JavaScript. Yo
 
 The app renders a square grid of `div` cells using CSS Flexbox, with one `.row` per row of cells. Internally, two 2D arrays track the canvas:
 
-- `matrix` stores the color string of every cell (`"white"` means blank).
+- `matrix` stores a canonical color string for every cell (`#ffffff` means blank). All colors are normalized through `normalizeColor()` before being stored, so equivalent colors from the picker, rainbow mode, loaded images, and the eraser compare reliably.
 - `blocks` stores a reference to each cell's DOM element so painting can update the page immediately.
 
 Moving the mouse over a cell triggers a `mouseover` handler that paints the hovered cell (and its neighbors when the brush is larger than 1) according to the active tool and color. Every paint operation updates all three representations in sync: the `matrix` data, the visible DOM cell's background color, and a hidden offscreen `<canvas>` where each grid cell corresponds to a 20×20 pixel square. That hidden canvas is what makes PNG export and reload possible.
 
-Flood fill uses an iterative stack-based search from the clicked cell, spreading to orthogonally adjacent cells that share the original color. Saved PNGs are square images sized `dimension × 20` pixels; loading a PNG validates that format, samples the center pixel of each 20×20 cell, converts it into a color string, and rebuilds the grid from that data.
+Flood fill uses an iterative stack-based search from the clicked cell, spreading to orthogonally adjacent cells that share the same normalized color. Saved PNGs are square images sized `dimension × 20` pixels; loading a PNG validates that format, samples the center pixel of each 20×20 cell, converts it into a normalized color, and rebuilds the grid from that data.
 
 There are no dependencies or build tools — open `index.html` in a browser to run it.
 
 ## Features
 
 ### Starting and Managing the Grid
-- **Start Drawing** — prompts for a grid dimension (an integer from 1 to 100) and a brush color, then creates the blank grid.
-- **Flexible color input** — accepts any color supported by CSS (named colors like `red` or `rebeccapurple`, hex values like `#ff8800`, `rgb(...)`, `hsl(...)`, etc.); invalid entries are reprompted.
-- **Clear Grid** — wipes the canvas back to all-white cells while keeping the current grid dimension.
+- **Start Drawing** — prompts for a grid dimension (an integer from 1 to 100) and creates the blank grid. Brush color starts as black.
+- **Color selection** — pick any color with the browser's color picker using `C` or the color swatch button; the dashboard swatch and toolbar button update to preview it.
+- **Clear Grid** — wipes the canvas back to all-blank cells while keeping the current grid dimension.
 - **Responsive grid layout** — cells flex to fill the available viewport area.
 
 ### Drawing Tools
 - **Hover-to-paint brush** — painting happens as you move the pointer across cells; the brush starts enabled.
 - **Lift / place brush (`L`)** — toggle the brush on and off without switching tools, so you can move the pointer across the canvas without drawing.
-- **Change color (`C` or 🎨 button)** — pick a new brush color at any time; the dashboard swatch and the toolbar button update to preview it.
-- **Adjustable brush size (`S` or 🖌️ button)** — cycles through sizes 1, 2, and 3 to paint a 1×1, 2×2, or 3×3 square of cells at once.
+- **Change color (`C` or color swatch button)** — pick a new brush color at any time.
+- **Adjustable brush size (`S` or brush button)** — cycles through sizes 1, 2, and 3 to paint a 1×1, 2×2, or 3×3 square of cells at once.
 - **Rainbow mode (`R` or 🌈 button)** — each painted cell gets a random RGB color instead of the selected color.
-- **Erase mode (`E` or 🧽 button)** — paints white cells; the active tool is highlighted in the toolbar, and erasing also works with the fill tool (filling a region with white).
-- **Flood fill (`F` or 🪣 button)** — click any cell to fill the entire connected region of the same color with the current color (or white if erase mode is on). While fill mode is active, hover painting is suspended.
+- **Erase mode (`E` or 🧽 button)** — paints blank cells; the active tool is highlighted in the toolbar, and erasing also works with the fill tool (filling a region with the blank color).
+- **Flood fill (`F` or 🪣 button)** — click any cell to fill the entire connected region of the same normalized color with the current color (or the blank color if erase mode is on). While fill mode is active, hover painting is suspended.
 
 ### Tool Status Dashboard
 - Live readouts for **Brush** (On/Off), **Rainbow** (On/Off), **Erase** (On/Off), **Fill** (On/Off), and **Brush Size** (1–3), plus a **Color** swatch showing the current brush color.
@@ -49,6 +49,8 @@ There are no dependencies or build tools — open `index.html` in a browser to r
 | `R` | Toggle rainbow mode |
 | `E` | Toggle erase mode |
 | `F` | Toggle fill mode |
+
+Shortcuts are ignored when `Ctrl`, `Cmd`, or `Alt` is held and while typing in form fields.
 
 ## Ideas for How It Can Be Used
 
