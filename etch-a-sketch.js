@@ -2,7 +2,6 @@
 //Converts any valid CSS color into one canonical format for storage and comparison.
 const colorNormalizer = document.createElement("canvas").getContext("2d");
 
-let currentDimension = 0;
 let dimension = null;
 let color = normalizeColor("black");
 let brushOn = true;
@@ -12,7 +11,8 @@ let fillOn = false;
 let brushSize = 1;
 let matrix = [];
 let blocks = [];
-
+//ADDED: Global that tracks load state of the program, ensures that only most recent action is loaded.
+let imageLoadToken = 0;
 
 const PIXEL_SIZE = 20;
 
@@ -107,7 +107,7 @@ function toggleBrushSize() {
             brushSize++;
         }
         else brushSize = 1;
-        document.getElementById("brushSizeData").textContent = "Brush size: " + String(brushSize);
+        document.getElementById("brushSizeData").textContent = "Brush Size: " + String(brushSize);
         document.getElementById("brushButton").textContent = String(brushSize);
 }
 
@@ -132,6 +132,7 @@ function toggleErase() {
 //Creates a grid of div blocks of dimension 'd'. Updates matrix so that it corresponds with the color 
 //value of each block. Updates blocks to reference actual block elements. Handles user interactions. 
 function createGrid(d, startMatrix) {
+    dimension = d;
     matrix = startMatrix || Array.from({length: d}, () => Array(d).fill(BLANK_COLOR));   // Fresh data every time a grid is built (blank)
     blocks = Array.from({length: d}, () => Array(d).fill(null)); 
     
@@ -183,7 +184,7 @@ function createGrid(d, startMatrix) {
         
         container.appendChild(row);
     }
-    console.log(matrix);
+    
 }
 
 
@@ -251,6 +252,8 @@ applyColor(color);
 //deletes current grid and creates a new empty grid with the same dimension. 
 function clearGrid() {
     if (dimension === null) return;
+    //ADDED: Increment global token tracker. 
+    imageLoadToken++;
     document.querySelector(".container").replaceChildren();
     createGrid(dimension);
 }
@@ -291,9 +294,9 @@ function save() {
     link.click();
 }
 
-// Converts one pixel's RGBA values to a color string for the matrix
+// Converts one pixel's RGBA values to a color hex for the matrix
 function rgbaToColor(r, g, b, a) {
-    //FIXED: Returns normalized color value instead of string. 
+    //Returns HEX value. 
     if (a === 0) return BLANK_COLOR;                          // transparent pixel = blank cell
     if (r === 255 && g === 255 && b === 255) return BLANK_COLOR;
     return normalizeColor(`rgb(${r},${g},${b})`) || BLANK_COLOR;
@@ -304,13 +307,16 @@ function loadImageFile(file) {
         alert("Please choose a PNG image.");
         return;
     }
+    //ADDED: Local token tracker. 
+    const token = ++imageLoadToken;
 
     const url = URL.createObjectURL(file);   // temporary address for the file
     const img = new Image();
 
     img.onload = () => {
-        URL.revokeObjectURL(url);            // free the temporary address
-
+        URL.revokeObjectURL(url); 
+        //FIXED:Images that take longer to load dont replace most recently selected image.           // free the temporary address
+        if (token !== imageLoadToken) return;
         const size = img.naturalWidth / PIXEL_SIZE;
         if (img.naturalWidth !== img.naturalHeight || !Number.isInteger(size) || size < 1 || size > 100) {
             alert("This image doesn't look like one saved by this app.");
@@ -342,6 +348,8 @@ function loadImageFile(file) {
 
     img.onerror = () => {
         URL.revokeObjectURL(url);
+        //FIXED:Images that take longer to load dont replace most recently selected image. 
+        if (token !== imageLoadToken) return;
         alert("That file couldn't be read as an image.");
     };
 
@@ -354,6 +362,8 @@ function loadImageFile(file) {
 function main() {
     const newDimension = getDimension();
     if (newDimension === null) return;
+    //ADDED:Increment load token. 
+    imageLoadToken++;
     document.querySelector(".container").replaceChildren();
     dimension = newDimension;
     createGrid(dimension);
